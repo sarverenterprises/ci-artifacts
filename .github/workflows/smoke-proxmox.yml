@@ -1,0 +1,20 @@
+name: Proxmox runner smoke
+
+on:
+  push:
+    branches: [smoke-proxmox-runner]
+
+jobs:
+  smoke:
+    runs-on: [self-hosted, proxmox-runner-1]
+    timeout-minutes: 10
+    steps:
+      - name: Host identity
+        run: |
+          hostname
+          uname -r
+          nproc
+          free -h | sed -n 2p
+          node --version
+          pnpm --version
+          docker version --format '{{.Server.Version}}'
