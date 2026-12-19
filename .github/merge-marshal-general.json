@@ -1,0 +1,94 @@
+{
+  "version": "2026-10-25.ci-artifacts-v1",
+  "enabled": true,
+  "checks": [
+    {
+      "name": "Analyze (actions)",
+      "app": "github-actions:15368"
+    },
+    {
+      "name": "Analyze (javascript-typescript)",
+      "app": "github-actions:15368"
+    },
+    {
+      "name": "CodeQL",
+      "app": "github-advanced-security:57789"
+    },
+    {
+      "name": "verify",
+      "app": "github-actions:15368"
+    }
+  ],
+  "rules": [
+    {
+      "prefix": ".github/",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": ".gitignore",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "README.md",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "download/",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "package-lock.json",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "package.json",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "presign-upload/",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "src/",
+      "backend": true,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "tests/",
+      "backend": true,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    },
+    {
+      "prefix": "upload/",
+      "backend": false,
+      "schema": false,
+      "data": "non-live",
+      "rke2": false
+    }
+  ]
+}

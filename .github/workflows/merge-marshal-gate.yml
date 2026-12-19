@@ -1,0 +1,84 @@
+# Merge Marshal approval gate
+#
+# Purpose: the Merge Marshal App holds `checks: read`, so it cannot post the
+# check run that branch protection requires, and GitHub will not accept a bot
+# account as a required approving reviewer. This workflow is the enforceable
+# form of that gate: it reads the bot's review on the pull request and reports
+# it as a status check that branch protection can require.
+#
+# Install by merging this file to the repository's default branch. That merge
+# needs administrator bypass, because the rule it introduces cannot gate the
+# pull request that installs it. Prove the gate afterwards with an ordinary
+# merge and no bypass.
+#
+# Runner label: ubuntu-latest (from a successful Linux job in this repository).
+
+name: Merge Marshal approval gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # The bot only reviews after CI completes. Without this trigger the gate
+  # starts at pull-request open and races the bot, expiring before the
+  # approval arrives.
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to gate
+        required: true
+        type: string
+      head_sha:
+        description: Head commit that must carry the approval
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  merge-marshal-approval:
+    # The job name is the status check name that branch protection requires.
+    name: merge-marshal-approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for a Merge Marshal approval on this head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+          HEAD: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PR:-}" ]; then
+            echo "not a pull request event, nothing to gate"
+            exit 0
+          fi
+          for attempt in $(seq 1 40); do
+            # curl, not the gh CLI, so the step does not depend on the runner
+            # image having gh installed.
+            body=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${REPO}/pulls/${PR}/reviews?per_page=100" || echo "[]")
+            # Flatten whitespace once, then match fixed strings against the
+            # flattened body. Matching a spaced pattern against a pretty
+            # response body, or a spaced pattern against an already-flattened
+            # body, silently reports zero matches.
+            flat=$(printf '%s' "${body}" | tr -d ' \n\t')
+            approved=0
+            bot=0
+            headmatch=0
+            if printf '%s' "${flat}" | grep -qF '"state":"APPROVED"'; then approved=1; fi
+            if printf '%s' "${flat}" | grep -qF '"login":"merge-marshal[bot]"'; then bot=1; fi
+            if printf '%s' "${flat}" | grep -qF "\"commit_id\":\"${HEAD}\""; then headmatch=1; fi
+            echo "attempt ${attempt}: approvals=${approved} bot=${bot} headcommit=${headmatch}"
+            if [ "${approved}" -eq 1 ] && [ "${bot}" -eq 1 ] && [ "${headmatch}" -eq 1 ]; then
+              echo "Merge Marshal approved this head"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "no Merge Marshal approval on this head after the wait window"
+          exit 1
