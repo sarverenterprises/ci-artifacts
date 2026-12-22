@@ -16,10 +16,9 @@
 name: Merge Marshal approval gate
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  # The bot only reviews after CI completes. This trigger re-runs the check when
-  # the review is submitted, so the check turns green without polling.
+  # The bot only reviews after CI completes. Trigger on the review event only:
+  # no check exists until the bot has spoken, and a failed pre-approval check
+  # run on the head would keep the merge blocked under branch protection.
   pull_request_review:
     types: [submitted, edited, dismissed]
   workflow_dispatch:
