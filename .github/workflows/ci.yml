@@ -7,7 +7,7 @@ on:
 
 jobs:
   verify:
-    runs-on: self-hosted-turbo
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'self-hosted-turbo' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v6
