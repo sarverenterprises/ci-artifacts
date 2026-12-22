@@ -157,3 +157,7 @@ node tests/e2e-roundtrip.js # requires a local S3 server on :9111
 
 `upload/dist`, `download/dist`, and `presign-upload/dist` are committed build
 outputs. CI fails if they drift from `src/`.
+
+## Review
+
+Pull requests in this repository are reviewed by Merge Marshal and classified LOW, MEDIUM, or HIGH before merge.
